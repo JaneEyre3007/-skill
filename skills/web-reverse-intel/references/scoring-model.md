@@ -53,3 +53,34 @@ Use this mental formula:
 `reference_value = evidence_grade + source_weight + technical_similarity - freshness_risk - reuse_risk`
 
 Report the factors instead of pretending the formula is exact. Mark direct reuse risk as high when code depends on old constants, hardcoded salts, old browser fingerprints, or fragile timing assumptions.
+
+## Confidence Calibration
+
+Report confidence as a number from 0.00 to 1.00 with reasons, not just `high`, `medium`, or `low`.
+
+Example:
+
+```yaml
+confidence: 0.82
+positive_reasons:
+  - exact parameter match
+  - current-year source
+  - matching JS bundle name
+negative_reasons:
+  - no live request trace
+  - app version unknown
+```
+
+Confidence should drop when evidence is stale, copied, missing packet traces, or only same-vendor rather than same-target. Confidence should rise when multiple independent sources agree and current bundle/API fingerprints match.
+
+## Decision Layer
+
+Convert scores into investigation priorities:
+
+| Priority | Use When | Example |
+| --- | --- | --- |
+| P1 | highest reference value and directly testable now | Analyze `app.123.js` function `generateSign()` first. |
+| P2 | strong migration or conflict clue | Compare old MD5 flow with current HMAC-SHA256 evidence. |
+| P3 | useful but indirect clue | Inspect WASM only if current bundle still loads the module. |
+
+Each priority must include a reason and a validation step. Do not list more than five priorities unless the user asks for a full backlog.

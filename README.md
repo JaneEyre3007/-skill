@@ -14,30 +14,42 @@ Many sites change their signing, encryption, and anti-bot logic over time, but o
 
 ```text
 .
-├── skills/
-│   └── web-reverse-intel/
-│       ├── SKILL.md
-│       ├── agents/openai.yaml
-│       ├── references/
-│       │   ├── query-expansion.md
-│       │   ├── query-playbook.md
-│       │   ├── scoring-model.md
-│       │   └── search-sources.md
-│       │   ├── stale-analysis.md
-│       │   └── target-classification.md
-│       ├── scripts/
-│       │   ├── build_queries.py
-│       │   ├── expand_queries.py
-│       │   └── extract_entities.py
-│       └── templates/
-│           ├── evidence-card.md
-│           └── intelligence-report.md
-├── examples/
-│   ├── intel-brief-template.md
-│   └── sample-queries.md
-├── scripts/validate_repo.py
-├── tests/
-└── .github/workflows/validate.yml
+|-- skills/
+|   `-- web-reverse-intel/
+|       |-- SKILL.md
+|       |-- agents/openai.yaml
+|       |-- references/
+|       |   |-- conflict-resolution.md
+|       |   |-- entity-memory.md
+|       |   |-- fingerprint-library.md
+|       |   |-- query-expansion.md
+|       |   |-- query-playbook.md
+|       |   |-- scoring-model.md
+|       |   |-- search-budget.md
+|       |   |-- search-sources.md
+|       |   |-- stale-analysis.md
+|       |   `-- target-classification.md
+|       |-- scripts/
+|       |   |-- build_graph.py
+|       |   |-- build_queries.py
+|       |   |-- expand_queries.py
+|       |   |-- extract_entities.py
+|       |   `-- score_evidence.py
+|       |-- memory/
+|       |   |-- algorithms.json
+|       |   |-- entities.json
+|       |   |-- signatures.json
+|       |   `-- vendors.json
+|       `-- templates/
+|           |-- evidence-card.md
+|           |-- graph.md
+|           `-- intelligence-report.md
+|-- examples/
+|   |-- intel-brief-template.md
+|   `-- sample-queries.md
+|-- scripts/validate_repo.py
+|-- tests/
+`-- .github/workflows/validate.yml
 ```
 
 ## Install
@@ -90,6 +102,8 @@ When a useful article or repository reveals new names, extract entities and expa
 ```bash
 python skills/web-reverse-intel/scripts/extract_entities.py --file finding.txt --format json > nodes.json
 python skills/web-reverse-intel/scripts/expand_queries.py --nodes-file nodes.json --alias example.com --format markdown
+python skills/web-reverse-intel/scripts/build_graph.py --nodes-file nodes.json --target example.com
+python skills/web-reverse-intel/scripts/score_evidence.py --grade B --source-class github_repo --technical-similarity 35 --freshness-risk medium --reuse-risk high --format markdown
 ```
 
 ## What Good Output Looks Like
@@ -98,13 +112,13 @@ A useful intelligence brief should include:
 
 - Target classification and confidence.
 - Target aliases and query families used.
-- Query expansion rounds and newly discovered intelligence nodes.
+- Query expansion rounds, budget usage, and newly discovered intelligence nodes.
 - Source coverage matrix across domestic sources, international sources, code search, package registries, and archives.
-- Best findings with source, date when visible, evidence grade, source weight, technical similarity, freshness risk, and direct reuse risk.
+- Best findings with evidence grade, source weight, technical similarity, calibrated confidence, freshness risk, and direct reuse risk.
 - Stale intelligence explaining what old material still teaches and why it may no longer work.
 - Reusable clues such as parameter names, bundle paths, vendor markers, global variables, call-chain hints, or old implementation details.
 - A compact intelligence graph connecting target, APIs, parameters, bundles, functions, vendors, algorithms, and prior cases.
-- Blind spots and concrete next probes for live validation.
+- Negative intelligence, conflicts, blind spots, and ranked investigation priorities for live validation.
 
 See [examples/intel-brief-template.md](examples/intel-brief-template.md) for the report shape.
 

@@ -89,3 +89,24 @@ python skills/web-reverse-intel/scripts/expand_queries.py \
   --format markdown \
   --limit 8
 ```
+
+Evidence scoring example:
+
+```bash
+python skills/web-reverse-intel/scripts/score_evidence.py \
+  --grade B \
+  --source-class github_repo \
+  --technical-similarity 35 \
+  --freshness-risk medium \
+  --reuse-risk high \
+  --positive "same parameter and bundle family" \
+  --negative "no live request trace" \
+  --format markdown
+```
+
+Graph generation example:
+
+```bash
+python skills/web-reverse-intel/scripts/extract_entities.py --file finding.txt --format json > nodes.json
+python skills/web-reverse-intel/scripts/build_graph.py --nodes-file nodes.json --target example.com
+```

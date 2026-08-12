@@ -25,6 +25,14 @@ GENERIC_WORDS = {
     "return",
     "function",
     "headers",
+    "catch",
+    "then",
+    "forEach",
+    "reduce",
+    "filter",
+    "map",
+    "pop",
+    "push",
 }
 
 VENDOR_PATTERNS = {
@@ -60,7 +68,26 @@ ALGORITHM_PATTERNS = (
 
 ALGORITHM_WORDS = {item.lower().replace("-", "") for item in ALGORITHM_PATTERNS}
 FILE_SUFFIXES = (".js", ".mjs", ".wasm", ".map", ".apk", ".ipa", ".proto", ".json")
+NON_DOMAIN_SUFFIXES = {"push", "call", "apply", "then", "catch", "map", "forEach", "filter", "reduce"}
 ENDPOINT_PREFIXES = ("api/", "gw/", "graphql/", "v1/", "v2/", "h5/", "ajax/", "rest/", "rpc/", "openapi/")
+
+FINGERPRINT_PATTERNS = {
+    "webpackJsonp": r"\bwebpackJsonp\b",
+    "__webpack_require__": r"__webpack_require__",
+    "__NEXT_DATA__": r"__NEXT_DATA__",
+    "vite": r"\b__vite|\bVite\b",
+    "CryptoJS": r"\bCryptoJS\b|crypto-js",
+    "JSEncrypt": r"\bJSEncrypt\b",
+    "WebAssembly": r"WebAssembly\.(?:instantiate|compile)|\.wasm\b",
+    "sourceMappingURL": r"sourceMappingURL",
+    "obfuscator.io": r"obfuscator\.io|javascript-obfuscator",
+    "sojson": r"sojson|sojson\.v",
+    "jsjiami": r"jsjiami|\u52a0\u5bc6",
+    "canvas_fingerprint": r"canvas|getImageData|toDataURL",
+    "webgl_fingerprint": r"WebGLRenderingContext|getParameter\(",
+    "audio_fingerprint": r"AudioContext|OfflineAudioContext",
+    "navigator_fingerprint": r"navigator\.(?:webdriver|plugins|languages|hardwareConcurrency|deviceMemory)",
+}
 
 
 def uniq(items: Iterable[object]) -> list[str]:
@@ -101,7 +128,8 @@ def keep_identifier(value: str) -> bool:
 
 def keep_domain(value: str) -> bool:
     lowered = value.lower()
-    return not lowered.endswith(FILE_SUFFIXES)
+    suffix = lowered.rsplit(".", 1)[-1]
+    return not lowered.endswith(FILE_SUFFIXES) and suffix not in NON_DOMAIN_SUFFIXES
 
 
 def keep_package(value: str) -> bool:
@@ -136,6 +164,11 @@ def extract_entities(text: str) -> dict[str, list[str]]:
         if re.search(pattern, text, flags=re.I):
             vendors.append(vendor)
 
+    fingerprints = []
+    for fingerprint, pattern in FINGERPRINT_PATTERNS.items():
+        if re.search(pattern, text, flags=re.I):
+            fingerprints.append(fingerprint)
+
     algorithms = []
     for algorithm in ALGORITHM_PATTERNS:
         if re.search(r"\b" + re.escape(algorithm) + r"\b", text, flags=re.I):
@@ -158,6 +191,7 @@ def extract_entities(text: str) -> dict[str, list[str]]:
         "packages": uniq(item for item in packages if keep_package(item)),
         "vendors": uniq(vendors),
         "algorithms": uniq(algorithms),
+        "fingerprints": uniq(fingerprints),
         "errors": uniq(errors),
         "unique_strings": uniq(unique_strings),
     }

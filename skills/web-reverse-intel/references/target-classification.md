@@ -23,8 +23,45 @@ Classify the target before searching. A target can have multiple types; choose a
 1. Extract obvious signals from the user prompt, URLs, request samples, JS filenames, and parameter names.
 2. Assign one primary type and optional secondary types.
 3. Record confidence as high, medium, or low.
-4. Use type-specific vocabulary in first-round queries.
-5. Reclassify after new evidence appears; do not stay locked to the first guess.
+4. Emit a classification plan with `search_priority`, `keywords`, and `ignore` lists.
+5. Use type-specific vocabulary in first-round queries.
+6. Reclassify after new evidence appears; do not stay locked to the first guess.
+
+## Classification Plan
+
+Use this compact shape in the intelligence brief:
+
+```yaml
+type: web_api_signature
+confidence: medium
+search_priority:
+  - github_code
+  - js_analysis_blog
+  - reverse_forum
+keywords:
+  - sign
+  - signature
+  - timestamp
+  - nonce
+  - canonical string
+ignore:
+  - captcha_solver
+```
+
+## Type-Driven Search Strategy
+
+| Type | Search Priority | Keywords | Ignore Unless Evidence Appears |
+| --- | --- | --- | --- |
+| `web_api_signature` | GitHub/code search, JS analysis blogs, reverse forums | `sign`, `signature`, `timestamp`, `nonce`, `hash`, `canonical string` | captcha solvers, TLS fingerprinting |
+| `encrypted_parameters` | code search, crypto writeups, package registries | `AES`, `RSA`, `CryptoJS`, `JSEncrypt`, `payload`, `decrypt` | anti-bot vendor threads |
+| `anti_bot_challenge` | vendor markers, forums, current issue threads, archives | `challenge`, `sensor`, `fingerprint`, `cookie`, `wasm`, `403`, `412` | generic MD5 signing posts |
+| `captcha` | SDK docs, forums, issue threads, image/track writeups | `captcha`, `slider`, `track`, `challenge`, `validate`, provider name | generic request signing |
+| `javascript_obfuscation` | AST/deobfuscation posts, code search, bundle strings | `string decoder`, `dispatcher`, `control flow flattening`, `VM`, `opcode` | package API clients |
+| `wasm_crypto` | WASM filename/export search, crypto constants, GitHub | `WebAssembly`, `.wasm`, `exports`, `memory`, `crypto`, algorithm name | pure Python requests snippets |
+| `device_fingerprint` | anti-bot posts, browser APIs, sensor libraries | `canvas`, `WebGL`, `AudioContext`, `navigator`, `fonts`, `timezone` | simple endpoint examples |
+| `mobile_protocol` | package names, app version, decompiled strings, protobuf | APK, package name, device ID, SDK, `.proto`, app version | browser-only hook snippets |
+| `graphql_api` | operation names, persisted queries, client bundles | `operationName`, `persistedQuery`, `sha256Hash`, `/graphql` | captcha/slider content |
+| `protobuf_api` | proto names, generated clients, gRPC-web, binary traces | `.proto`, `protobuf`, `message`, field number, `gRPC-web` | HTML challenge pages |
 
 ## Handoff Hints
 

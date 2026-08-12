@@ -1,23 +1,30 @@
-﻿# Reverse Intel Brief Template
+﻿# Web Reverse Intelligence Brief
 
 ## Target Profile
 
-- Domain/app:
+- Target:
 - Primary type:
 - Secondary types:
-- Confidence:
-- Aliases:
-- API paths or bundles:
-- Parameters/headers/cookies:
-- Vendor/protection clues:
-- Time scope:
+- Classification confidence:
+- Seed aliases:
+- Seed parameters, headers, cookies:
+- Seed endpoints, bundles, or fingerprints:
 
-## Query Rounds
+## Search Budget
 
-| Round | Query Focus | New Nodes Found | Decision |
-| --- | --- | --- | --- |
-| 1 | aliases, target, known parameters |  | expand, narrow, or stop |
-| 2 | extracted nodes |  | expand, narrow, or stop |
+| Budget Item | Limit | Used | Notes |
+| --- | ---: | ---: | --- |
+| Initial queries | 20 | 0 |  |
+| Expansion rounds | 2-3 | 0 |  |
+| Queries per node | 5 | 0 |  |
+| Evidence cards | 8 | 0 |  |
+
+## Search Rounds
+
+| Round | Query Focus | New Nodes Found | Duplicate/Drift Signal | Decision |
+| --- | --- | --- | --- | --- |
+| 1 | aliases, target, known parameters |  |  | expand, narrow, or stop |
+| 2 | extracted nodes |  |  | expand, narrow, or stop |
 
 ## Coverage Matrix
 
@@ -25,16 +32,29 @@
 | --- | --- | ---: | --- | --- |
 | General search | yes/no | 0 |  |  |
 | Code search | yes/no | 0 |  |  |
-| Domestic sources | yes/no | 0 |  |  |
-| International sources | yes/no | 0 |  |  |
+| Domestic forums/blogs | yes/no | 0 |  |  |
+| International communities | yes/no | 0 |  |  |
 | Package registries | yes/no | 0 |  |  |
 | Archives/cache | yes/no | 0 |  |  |
+| Video/social pointers | yes/no | 0 |  |  |
+
+## Negative Intelligence
+
+| No-Hit Area | Terms/Sources Searched | Expanded Alternative |
+| --- | --- | --- |
+|  |  |  |
 
 ## Best Evidence
 
-| Grade | Source | Date | Source Weight | Technical Similarity | Freshness Risk | Reuse Risk | Why It Matters |
-| --- | --- | --- | ---: | ---: | --- | --- | --- |
-| A/B/C/D | title + URL | visible date | 0-10 | 0-60 | low/medium/high | low/medium/high | reusable clue |
+| Grade | Source | Date | Source Weight | Technical Similarity | Confidence | Freshness Risk | Reuse Risk | Why It Matters |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| A/B/C/D |  |  |  |  | 0.00 | low/medium/high | low/medium/high |  |
+
+## Conflicts
+
+| Conflict | Preferred Lead | Likely Explanation | Live Check |
+| --- | --- | --- | --- |
+|  |  | version migration / endpoint split / weak evidence |  |
 
 ## Stale Intelligence
 
@@ -55,9 +75,10 @@ graph TD
   Case["Prior case"] --> Function
 ```
 
-## Next Probes
+## Recommended Investigation Priorities
 
-- Live bundle strings to search:
-- Hooks or breakpoints to place:
-- API calls to compare:
-- Evidence that would invalidate public code:
+| Priority | Action | Reason | Validation Step |
+| --- | --- | --- | --- |
+| P1 |  | most correlated evidence |  |
+| P2 |  | possible migration or conflict |  |
+| P3 |  | indirect but useful clue |  |

@@ -37,3 +37,33 @@ For each historical case, record:
 - Check whether old repo issues mention breakage or updated forks.
 - Verify whether the old vendor marker appears in current traffic or HTML.
 - Confirm whether the algorithm still receives the same input fields.
+
+## Negative Intelligence
+
+Record no-hit and low-hit searches. This prevents repeated dead-end searches and helps justify later expansion to same-vendor, same-SDK, same-algorithm, or same-ecosystem cases.
+
+For each no-hit area, record:
+
+- searched terms
+- searched source classes
+- date or search round
+- why the result was considered no-hit
+- expanded alternative chosen next
+
+Example:
+
+```yaml
+no_direct_case:
+  searched_terms:
+    - "example.com" "JS逆向"
+    - "example.com" "signature"
+  searched_sources:
+    - general_search
+    - github_code
+  result: no direct public reverse case found
+  expanded_alternatives:
+    - same Akamai cookie family
+    - same `x-token` parameter design
+```
+
+Negative intelligence is not failure. It is coverage evidence and a reason to pivot deliberately.

@@ -1,21 +1,30 @@
-# Web Reverse Intelligence Brief
+﻿# Web Reverse Intelligence Brief
 
 ## Target Profile
 
 - Target:
 - Primary type:
 - Secondary types:
-- Confidence:
+- Classification confidence:
 - Seed aliases:
 - Seed parameters, headers, cookies:
-- Seed endpoints or bundles:
+- Seed endpoints, bundles, or fingerprints:
+
+## Search Budget
+
+| Budget Item | Limit | Used | Notes |
+| --- | ---: | ---: | --- |
+| Initial queries | 20 | 0 |  |
+| Expansion rounds | 2-3 | 0 |  |
+| Queries per node | 5 | 0 |  |
+| Evidence cards | 8 | 0 |  |
 
 ## Search Rounds
 
-| Round | Query Focus | New Nodes Found | Decision |
-| --- | --- | --- | --- |
-| 1 | aliases, target, known parameters |  | expand, narrow, or stop |
-| 2 | extracted nodes |  | expand, narrow, or stop |
+| Round | Query Focus | New Nodes Found | Duplicate/Drift Signal | Decision |
+| --- | --- | --- | --- | --- |
+| 1 | aliases, target, known parameters |  |  | expand, narrow, or stop |
+| 2 | extracted nodes |  |  | expand, narrow, or stop |
 
 ## Coverage Matrix
 
@@ -29,11 +38,23 @@
 | Archives/cache | yes/no | 0 |  |  |
 | Video/social pointers | yes/no | 0 |  |  |
 
+## Negative Intelligence
+
+| No-Hit Area | Terms/Sources Searched | Expanded Alternative |
+| --- | --- | --- |
+|  |  |  |
+
 ## Best Evidence
 
-| Grade | Source | Date | Source Weight | Technical Similarity | Freshness Risk | Reuse Risk | Why It Matters |
-| --- | --- | --- | ---: | ---: | --- | --- | --- |
-| A/B/C/D |  |  |  |  | low/medium/high | low/medium/high |  |
+| Grade | Source | Date | Source Weight | Technical Similarity | Confidence | Freshness Risk | Reuse Risk | Why It Matters |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| A/B/C/D |  |  |  |  | 0.00 | low/medium/high | low/medium/high |  |
+
+## Conflicts
+
+| Conflict | Preferred Lead | Likely Explanation | Live Check |
+| --- | --- | --- | --- |
+|  |  | version migration / endpoint split / weak evidence |  |
 
 ## Stale Intelligence
 
@@ -54,9 +75,10 @@ graph TD
   Case["Prior case"] --> Function
 ```
 
-## Next Validation Probes
+## Recommended Investigation Priorities
 
-- Search current bundles for:
-- Hook or breakpoint candidates:
-- Request fields to compare:
-- Public assumptions to reject first:
+| Priority | Action | Reason | Validation Step |
+| --- | --- | --- | --- |
+| P1 |  | most correlated evidence |  |
+| P2 |  | possible migration or conflict |  |
+| P3 |  | indirect but useful clue |  |
