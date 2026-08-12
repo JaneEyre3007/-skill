@@ -1,4 +1,4 @@
-import importlib.util
+﻿import importlib.util
 from pathlib import Path
 import sys
 import unittest
@@ -21,22 +21,25 @@ class BuildQueriesTest(unittest.TestCase):
             "example.com",
         )
 
-    def test_build_queries_includes_aliases_and_params(self):
+    def test_build_queries_includes_aliases_params_and_target_type(self):
         query_input = build_queries_module.QueryInput(
             domain="example.com",
             brands=("ExampleApp",),
             params=("x-token",),
             apis=("/api/search",),
             vendors=("Akamai",),
-            limit=20,
+            target_type="web_api_signature",
+            limit=30,
         )
         result = build_queries_module.build_queries(query_input)
         self.assertIn("example.com", result["aliases"])
         self.assertIn("ExampleApp", result["aliases"])
+        self.assertIn("web_api_signature", result["target_type"])
         joined = "\n".join(result["broad"] + result["site_queries"] + result["code_queries"])
         self.assertIn("x-token", joined)
         self.assertIn("/api/search", joined)
         self.assertIn("Akamai", joined)
+        self.assertIn("canonical string", joined)
 
     def test_profile_filters_site_queries(self):
         cn_result = build_queries_module.build_queries(
@@ -50,8 +53,9 @@ class BuildQueriesTest(unittest.TestCase):
         self.assertTrue(any("github.com" in q for q in global_result["site_queries"]))
 
     def test_markdown_renderer_uses_code_spans(self):
-        text = build_queries_module.render_markdown({"aliases": ["example.com"]})
+        text = build_queries_module.render_markdown({"aliases": ["example.com"], "target_type": ["web_api_signature"]})
         self.assertIn("## Aliases", text)
+        self.assertIn("## Target Type", text)
         self.assertIn("`example.com`", text)
 
 

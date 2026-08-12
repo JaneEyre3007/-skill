@@ -1,69 +1,74 @@
 ---
 name: web-reverse-intel
-description: Pre-reverse intelligence workflow for searching public prior cases, code, writeups, and discussion before hands-on website/app reverse engineering. Use before opening debuggers, browser automation, deobfuscation, or protocol recovery when the target may involve request signing, encryption parameters, anti-bot challenges, JS/WASM bundles, headers, cookies, tokens, or crawler reverse engineering. Also use when the user asks to search domestic or international reverse cases, build an intel net, compare public implementations, or summarize reusable evidence for web/API reverse engineering.
+description: Pre-reverse OSINT and query-expansion workflow for finding public prior cases, code, writeups, forum threads, package clues, and archives before hands-on website/app reverse engineering. Use before debuggers, browser automation, deobfuscation, JavaScript runtime emulation, or protocol recovery when the target may involve request signing, encrypted parameters, anti-bot challenges, JS/WASM bundles, headers, cookies, tokens, crawler reverse engineering, device fingerprinting, captcha, GraphQL, protobuf, or mobile protocol analysis.
 ---
 
 # Web Reverse Intel
 
 ## Purpose
 
-Use this skill to search public sources for prior reverse-engineering cases before doing hands-on analysis. The goal is to find reusable clues, not to blindly copy code: collect evidence, score freshness, verify against the current target, and explain what is still uncertain.
+Use this skill to gather public reverse-engineering intelligence before hands-on analysis. Treat search as an intelligence loop: classify the target, search broadly, extract new nodes, expand queries, score evidence, identify stale material, and produce an actionable brief.
 
 Work only with public materials and user-authorized targets. Do not present third-party code as guaranteed working without validation, and do not help with credential theft, account abuse, payment bypass, or privacy-invasive collection.
 
 ## Preflight Rule
 
-Run this skill as a first pass when the user provides a target website, app, API, parameter, protection marker, or JS bundle and has not explicitly asked to skip public research. Spend a bounded search pass gathering public intelligence before dynamic debugging, AST restoration, browser hooks, environment patching, iv8 execution, or protocol replay.
+Run this skill as a first pass when the user provides a target website, app, API, parameter, protection marker, or JS bundle and has not explicitly asked to skip public research. Spend a bounded search pass before dynamic debugging, AST restoration, browser hooks, environment patching, JavaScript runtime emulation, or protocol replay.
 
-If another reverse-engineering skill is also relevant, use this skill first to collect vocabulary, known aliases, old implementations, and vendor clues; then hand off the live technical work to the narrower reverse skill.
+If another reverse-engineering skill is relevant, use this skill first to collect vocabulary, aliases, stale implementations, and vendor clues; then hand off live technical work to the narrower reverse skill.
 
 ## Intake
 
-Start by extracting or asking for the smallest useful target profile:
+Extract the smallest useful target profile. If the user only gives a website, first derive public aliases and likely search features instead of asking for all missing details.
 
-- Target domain, app name, product name, or platform alias.
-- API path, JS bundle URL, package name, or mobile app identifier if available.
-- Suspicious parameter/header/cookie names such as `sign`, `signature`, `token`, `x-s`, `a_bogus`, `h5st`, `m_sign`, `anti-content`, `captcha`, or challenge cookies.
-- Error names, response codes, vendor clues, or protection names such as Ruishu, Akamai, Cloudflare, GeeTest, Tencent Captcha, Dingxiang, Aliyun, or WebAssembly.
-- Time sensitivity: latest-only, historical lineage, or broad background.
-
-If the user only gives a website, derive aliases from the domain and brand names first; ask a question only when the target is ambiguous.
+- Target domain, app name, product name, organization, platform alias, or package identifier.
+- API path, JS bundle URL, WASM filename, mobile package name, GraphQL path, or protobuf clue.
+- Suspicious parameters, headers, cookies, and globals such as `sign`, `signature`, `token`, `x-s`, `a_bogus`, `h5st`, `m_sign`, `anti-content`, `captcha`, `sensor`, or challenge cookies.
+- Error strings, response codes, bundle names, function names, SDK names, vendor clues, or algorithm names.
+- Time scope: latest-only, historical lineage, or broad background.
 
 ## Workflow
 
-1. Build aliases: combine domain, brand names, app names, endpoint paths, parameter names, SDK names, protection vendor names, and Chinese/English reverse terms.
-2. Generate queries: run `scripts/build_queries.py` when a concrete target or parameter list exists, then adapt the output rather than manually inventing every query.
-3. Search broadly first: use general search engines, code search, forums, blogs, security communities, package registries, video/search indexes, and archived pages.
-4. Search narrowly second: use `site:` queries, exact quoted strings, file/language filters, package names, endpoint fragments, and old parameter names.
-5. Cross-check hits: prefer exact target/domain matches, current-year posts, runnable repositories, screenshots or packet traces, and discussion threads with corrections.
-6. Validate cautiously: compare public code assumptions against the current JS/API shape before reusing signatures, constants, salts, or environment patches.
-7. Report coverage: list searched source classes, best findings, likely stale items, unresolved gaps, and suggested next probes.
+1. Classify the target type using `references/target-classification.md`.
+2. Build aliases from domain, brand names, app names, endpoints, parameters, SDKs, vendors, bundles, and Chinese/English reverse terms.
+3. Generate round-one queries with `scripts/build_queries.py`; include the target type when it is known.
+4. Search broad sources first, then exact `site:`/quoted/code/package/archive queries using `references/search-sources.md` and `references/query-playbook.md`.
+5. Extract intelligence nodes from useful findings: function names, parameters, files, packages, classes, vendors, algorithms, error strings, and unique constants. Use `scripts/extract_entities.py` when working from pasted text or saved snippets.
+6. Run a query expansion loop using `references/query-expansion.md` and `scripts/expand_queries.py`. Repeat while new high-value nodes appear and stop when results repeat, quality drops, or the search budget is reached.
+7. Score findings with `references/scoring-model.md`: evidence grade, source weight, technical similarity, freshness risk, and direct reuse risk.
+8. Mark stale or deprecated intelligence using `references/stale-analysis.md` before borrowing old code, salts, constants, or environment assumptions.
+9. Produce a final brief using `templates/intelligence-report.md` or `templates/evidence-card.md`.
 
 ## Source References
 
-Read `references/search-sources.md` when choosing where to search. It lists domestic and international source pools, code search surfaces, package registries, forum/blog communities, archive sources, and priority rules.
+Read `references/search-sources.md` when choosing source classes and assigning source priority. It lists domestic and international search surfaces, code sources, archives, forums, blogs, package registries, and coverage notes.
 
-Read `references/query-playbook.md` when constructing query variants, especially for Chinese/English terms, exact-match operators, parameter names, and vendor/protection keywords.
+Read `references/query-playbook.md` when constructing first-round queries. Read `references/query-expansion.md` for second-round and later expansion queries.
 
-## Evidence Scoring
+Read `references/target-classification.md` when selecting target type, search vocabulary, and likely handoff workflow. Read `references/scoring-model.md` and `references/stale-analysis.md` before final ranking.
 
-Score each finding before treating it as useful:
+## Evidence Handling
 
-- **A: Direct and fresh** - exact target or parameter match, recent, includes code or trace, and matches the current target structure.
-- **B: Adjacent** - same vendor/protection family, same app ecosystem, or same signing library but not the exact target.
-- **C: Historical clue** - old target-specific posts, stale repos, or archived snippets that explain naming, call chains, or prior algorithms.
-- **D: Weak** - SEO reposts, uncited summaries, AI-looking code dumps, or snippets without target evidence.
+Do not rank results by source alone. Combine:
 
-Use A/B findings to guide implementation. Use C findings for vocabulary, old entry points, and lineage. Mention D findings only when there is little else.
+- **Directness**: exact target, exact endpoint, exact parameter, exact bundle, or same app family.
+- **Source quality**: source code and commit history usually outrank reposted summaries, but packet traces and technical forum posts can outrank stale repos.
+- **Technical similarity**: same algorithm, obfuscator, vendor, runtime, parameter design, or fingerprint surface.
+- **Freshness**: visible date, commit activity, bundle hash/version match, endpoint continuity, and comments reporting breakage.
+- **Reproducibility**: runnable code, trace evidence, issue discussion, test vectors, or step-by-step derivation.
+
+Use public findings as leads. Validate against the current target before treating implementation details as current.
 
 ## Output Format
 
-When presenting results, include:
+Present results as an intelligence brief, not a link dump:
 
-- Target aliases and query families used.
-- Source coverage by class, not just individual links.
-- Best findings with title, source, date when visible, why it matters, and freshness risk.
-- Reusable clues such as parameter names, bundle names, vendor markers, environment reads, or candidate call chains.
-- Gaps and next actions for live validation.
+- Target classification and confidence.
+- Target aliases, seed features, and query expansion rounds.
+- Coverage matrix showing source class, searched status, useful hits, and blind spots.
+- Best evidence cards with grade, source weight, technical similarity, freshness risk, and reuse risk.
+- Stale intelligence list explaining why old material may no longer work.
+- Intelligence graph as a compact text tree or Mermaid graph connecting target, APIs, parameters, bundles, functions, vendors, algorithms, and prior cases.
+- Next validation probes for live reverse work.
 
-Never claim the search is exhaustive. Say "covered these surfaces" and identify blind spots such as login-only forums, paid content, deleted repositories, or region-restricted search results.
+Never claim the search is exhaustive. Say which surfaces were covered and which blind spots remain, such as login-only forums, paid content, deleted repositories, private chats, or region-restricted search results.

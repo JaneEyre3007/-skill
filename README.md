@@ -2,13 +2,13 @@
 
 [![Validate](https://github.com/JaneEyre3007/-skill/actions/workflows/validate.yml/badge.svg)](https://github.com/JaneEyre3007/-skill/actions/workflows/validate.yml)
 
-`web-reverse-intel` is a Codex skill for doing public intelligence collection before web or app reverse engineering. It helps an agent search prior writeups, code, forum discussions, package registries, and archives before opening debuggers, browser hooks, AST tooling, or protocol-recovery workflows.
+`web-reverse-intel` is a Codex skill for doing public intelligence collection before web or app reverse engineering. It helps an agent classify the target, search prior writeups, code, forum discussions, package registries, and archives, recursively expand from discovered entities, and produce a scored intelligence brief before opening debuggers, browser hooks, AST tooling, or protocol-recovery workflows.
 
 The skill is designed for authorized research and defensive analysis. It collects public references and evidence; it does not make old snippets magically current, and it does not bypass the need to validate against the live target.
 
 ## Why This Exists
 
-Many sites change their signing, encryption, and anti-bot logic over time, but old public cases still contain useful names, traces, vendor clues, environment reads, bundle paths, and failed attempts. This skill gives Codex a repeatable preflight workflow so it does not start every reverse-engineering task blind.
+Many sites change their signing, encryption, and anti-bot logic over time, but old public cases still contain useful names, traces, vendor clues, environment reads, bundle paths, and failed attempts. This skill gives Codex a repeatable preflight workflow so it does not start every reverse-engineering task blind, and so it treats stale code as evidence to analyze rather than blindly copy.
 
 ## Repository Layout
 
@@ -19,9 +19,19 @@ Many sites change their signing, encryption, and anti-bot logic over time, but o
 │       ├── SKILL.md
 │       ├── agents/openai.yaml
 │       ├── references/
+│       │   ├── query-expansion.md
 │       │   ├── query-playbook.md
+│       │   ├── scoring-model.md
 │       │   └── search-sources.md
-│       └── scripts/build_queries.py
+│       │   ├── stale-analysis.md
+│       │   └── target-classification.md
+│       ├── scripts/
+│       │   ├── build_queries.py
+│       │   ├── expand_queries.py
+│       │   └── extract_entities.py
+│       └── templates/
+│           ├── evidence-card.md
+│           └── intelligence-report.md
 ├── examples/
 │   ├── intel-brief-template.md
 │   └── sample-queries.md
@@ -71,17 +81,29 @@ python skills/web-reverse-intel/scripts/build_queries.py \
   --param x-token \
   --api /api/search \
   --vendor Akamai \
+  --target-type web_api_signature \
   --format markdown
+```
+
+When a useful article or repository reveals new names, extract entities and expand the next query round:
+
+```bash
+python skills/web-reverse-intel/scripts/extract_entities.py --file finding.txt --format json > nodes.json
+python skills/web-reverse-intel/scripts/expand_queries.py --nodes-file nodes.json --alias example.com --format markdown
 ```
 
 ## What Good Output Looks Like
 
 A useful intelligence brief should include:
 
+- Target classification and confidence.
 - Target aliases and query families used.
-- Source coverage across domestic sources, international sources, code search, package registries, and archives.
-- Best findings with source, date when visible, relevance, and freshness risk.
+- Query expansion rounds and newly discovered intelligence nodes.
+- Source coverage matrix across domestic sources, international sources, code search, package registries, and archives.
+- Best findings with source, date when visible, evidence grade, source weight, technical similarity, freshness risk, and direct reuse risk.
+- Stale intelligence explaining what old material still teaches and why it may no longer work.
 - Reusable clues such as parameter names, bundle paths, vendor markers, global variables, call-chain hints, or old implementation details.
+- A compact intelligence graph connecting target, APIs, parameters, bundles, functions, vendors, algorithms, and prior cases.
 - Blind spots and concrete next probes for live validation.
 
 See [examples/intel-brief-template.md](examples/intel-brief-template.md) for the report shape.

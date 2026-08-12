@@ -60,6 +60,20 @@ INTERNATIONAL_SITES = (
     "pypi.org",
 )
 
+TARGET_TYPE_TERMS = {
+    "web_api_signature": ("sign", "signature", "timestamp", "nonce", "canonical string", "hash"),
+    "encrypted_parameters": ("AES", "RSA", "CryptoJS", "encrypted payload", "decrypt", "payload"),
+    "anti_bot_challenge": ("anti bot", "challenge", "sensor", "dynamic cookie", "fingerprint"),
+    "captcha": ("captcha", "slider", "GeeTest", "Dingxiang", "Tencent Captcha", "track"),
+    "javascript_obfuscation": ("obfuscation", "JSVM", "dispatcher", "string decoder", "webpack"),
+    "wasm_crypto": ("wasm", "WebAssembly", "exports", "memory", "crypto"),
+    "device_fingerprint": ("fingerprint", "canvas", "WebGL", "navigator", "audio", "timezone"),
+    "token_generation": ("token generation", "csrf", "storage", "refresh token", "nonce"),
+    "mobile_protocol": ("APK", "package name", "device id", "protobuf", "native SDK"),
+    "graphql_api": ("GraphQL", "operationName", "persisted query", "variables", "query hash"),
+    "protobuf_api": ("protobuf", "proto", "gRPC-web", "message class", "field number"),
+}
+
 
 @dataclass(frozen=True)
 class QueryInput:
@@ -68,6 +82,7 @@ class QueryInput:
     params: tuple[str, ...] = ()
     apis: tuple[str, ...] = ()
     vendors: tuple[str, ...] = ()
+    target_type: str | None = None
     profile: str = "all"
     limit: int = 40
 
@@ -120,6 +135,7 @@ def build_queries(query_input: QueryInput) -> dict[str, list[str]]:
     params = uniq(query_input.params)
     apis = uniq(query_input.apis)
     vendors = uniq(query_input.vendors)
+    type_terms = TARGET_TYPE_TERMS.get(query_input.target_type or "", ())
 
     broad: list[str] = []
     for param in params:
@@ -135,6 +151,9 @@ def build_queries(query_input: QueryInput) -> dict[str, list[str]]:
         broad.extend([f'"{api}"', f'"{api}" "sign"', f'"{api}" "headers"', f'"{api}" "requests"'])
     for vendor in vendors:
         broad.extend(f'"{vendor}" "{alias}"' for alias in aliases)
+    for term in type_terms:
+        for alias in aliases:
+            broad.append(f'"{alias}" "{term}"')
     for alias in aliases:
         broad.extend(f'"{alias}" "{term}"' for term in CHINESE_TERMS + ENGLISH_TERMS)
 
@@ -174,6 +193,7 @@ def build_queries(query_input: QueryInput) -> dict[str, list[str]]:
     limit = max(query_input.limit, 1)
     return {
         "aliases": aliases,
+        "target_type": [query_input.target_type] if query_input.target_type else [],
         "broad": uniq(broad)[:limit],
         "site_queries": uniq(site_queries)[:limit],
         "code_queries": uniq(code_queries)[:limit],
@@ -192,6 +212,7 @@ def render_text(result: dict[str, list[str]]) -> str:
 def render_markdown(result: dict[str, list[str]]) -> str:
     labels = {
         "aliases": "Aliases",
+        "target_type": "Target Type",
         "broad": "Broad Queries",
         "site_queries": "Site Queries",
         "code_queries": "Code Queries",
@@ -212,6 +233,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--param", action="append", help="Parameter/header/cookie name; repeatable")
     parser.add_argument("--api", action="append", help="API path or endpoint fragment; repeatable")
     parser.add_argument("--vendor", action="append", help="Protection/vendor clue; repeatable")
+    parser.add_argument("--target-type", choices=sorted(TARGET_TYPE_TERMS), help="Primary target classification")
     parser.add_argument("--profile", choices=("all", "cn", "global"), default="all", help="Source profile")
     parser.add_argument("--limit", type=int, default=40, help="Max queries per group")
     parser.add_argument("--format", choices=("json", "text", "markdown"), default="text")
@@ -226,6 +248,7 @@ def main() -> None:
         params=tuple(args.param or ()),
         apis=tuple(args.api or ()),
         vendors=tuple(args.vendor or ()),
+        target_type=args.target_type,
         profile=args.profile,
         limit=args.limit,
     )

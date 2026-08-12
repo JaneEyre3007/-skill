@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Validate the web-reverse-intel skill repository."""
 
 from __future__ import annotations
@@ -16,10 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIR = ROOT / "skills" / "web-reverse-intel"
 SKILL_MD = SKILL_DIR / "SKILL.md"
 QUERY_SCRIPT = SKILL_DIR / "scripts" / "build_queries.py"
+EXTRACT_SCRIPT = SKILL_DIR / "scripts" / "extract_entities.py"
+EXPAND_SCRIPT = SKILL_DIR / "scripts" / "expand_queries.py"
 
 
 REQUIRED_FILES = (
     "README.md",
+    ".gitattributes",
     "LICENSE",
     "SECURITY.md",
     "CONTRIBUTING.md",
@@ -27,11 +30,22 @@ REQUIRED_FILES = (
     "skills/web-reverse-intel/SKILL.md",
     "skills/web-reverse-intel/agents/openai.yaml",
     "skills/web-reverse-intel/references/query-playbook.md",
+    "skills/web-reverse-intel/references/query-expansion.md",
     "skills/web-reverse-intel/references/search-sources.md",
+    "skills/web-reverse-intel/references/scoring-model.md",
+    "skills/web-reverse-intel/references/stale-analysis.md",
+    "skills/web-reverse-intel/references/target-classification.md",
     "skills/web-reverse-intel/scripts/build_queries.py",
+    "skills/web-reverse-intel/scripts/extract_entities.py",
+    "skills/web-reverse-intel/scripts/expand_queries.py",
+    "skills/web-reverse-intel/templates/intelligence-report.md",
+    "skills/web-reverse-intel/templates/evidence-card.md",
     "examples/intel-brief-template.md",
     "examples/sample-queries.md",
 )
+
+
+SCRIPT_FILES = (QUERY_SCRIPT, EXTRACT_SCRIPT, EXPAND_SCRIPT)
 
 
 def fail(message: str) -> None:
@@ -75,10 +89,15 @@ def check_skill_md() -> None:
         fail("Skill description should be descriptive but under 1024 chars")
     if "Pre-reverse" not in description and "before" not in description:
         fail("Skill description must emphasize pre-reverse usage")
+    if "query expansion" not in text.lower() and "expansion loop" not in text.lower():
+        fail("Skill should describe recursive query expansion")
     if re.search(r"TODO|placeholder|\[TODO", text, re.IGNORECASE):
         fail("Template placeholder text remains in SKILL.md")
 
     for referenced in re.findall(r"`(references/[^`]+\.md)`", text):
+        if not (SKILL_DIR / referenced).exists():
+            fail(f"Referenced file does not exist: {referenced}")
+    for referenced in re.findall(r"`(templates/[^`]+\.md)`", text):
         if not (SKILL_DIR / referenced).exists():
             fail(f"Referenced file does not exist: {referenced}")
 
@@ -91,11 +110,18 @@ def check_agent_metadata() -> None:
         fail("agents/openai.yaml default_prompt should mention $web-reverse-intel")
 
 
-def check_query_script() -> None:
-    py_compile.compile(str(QUERY_SCRIPT), doraise=True)
+def run_json(command: list[str]) -> dict[str, object]:
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
-    command = [
+    output = subprocess.check_output(command, text=True, encoding="utf-8", env=env)
+    return json.loads(output)
+
+
+def check_scripts() -> None:
+    for script in SCRIPT_FILES:
+        py_compile.compile(str(script), doraise=True)
+
+    query_result = run_json([
         sys.executable,
         str(QUERY_SCRIPT),
         "--domain",
@@ -108,24 +134,48 @@ def check_query_script() -> None:
         "/api/search",
         "--vendor",
         "Akamai",
+        "--target-type",
+        "web_api_signature",
         "--format",
         "json",
         "--limit",
         "8",
-    ]
-    output = subprocess.check_output(command, text=True, encoding="utf-8", env=env)
-    result = json.loads(output)
-    if "example.com" not in result.get("aliases", []):
+    ])
+    if "example.com" not in query_result.get("aliases", []):
         fail("Query script did not emit normalized domain alias")
-    if not result.get("broad") or not result.get("site_queries") or not result.get("code_queries"):
+    if not query_result.get("broad") or not query_result.get("site_queries") or not query_result.get("code_queries"):
         fail("Query script emitted empty query groups")
+
+    sample = "ExampleApp uses /api/search, x-token, function generateToken(), app.123.js, Akamai bm_sz, SHA-256."
+    entity_result = run_json([sys.executable, str(EXTRACT_SCRIPT), "--text", sample, "--format", "json"])
+    if "generateToken" not in entity_result.get("functions", []):
+        fail("Entity extractor missed function node")
+    if "x-token" not in entity_result.get("params", []):
+        fail("Entity extractor missed parameter node")
+
+    expand_result = run_json([
+        sys.executable,
+        str(EXPAND_SCRIPT),
+        "--node",
+        "generateToken",
+        "--node",
+        "app.123.js",
+        "--alias",
+        "example.com",
+        "--format",
+        "json",
+        "--limit",
+        "8",
+    ])
+    if not expand_result.get("reverse_queries") or not expand_result.get("site_queries"):
+        fail("Expansion script emitted empty query groups")
 
 
 def main() -> None:
     check_required_files()
     check_skill_md()
     check_agent_metadata()
-    check_query_script()
+    check_scripts()
     print("[OK] Repository validation passed")
 
 

@@ -11,6 +11,21 @@ Use this file as a source map. Pick sources based on the target language, domain
 5. Archive and cache sources: deleted posts, old bundles, old package versions, and stale repos.
 6. Video/social sources: conference talks, Bilibili/YouTube walkthroughs, X/Twitter threads, and Telegram/Discord/Reddit references when available.
 
+## Source Weight Guide
+
+Use these weights as a starting point, then adjust with directness, freshness, and technical evidence:
+
+| Source Class | Weight | Best Use |
+| --- | ---: | --- |
+| Current target code, live bundle, official SDK, commit history | 10 | Confirm exact implementation shape. |
+| GitHub/GitLab repository with issues, commits, tests, or traces | 9 | Find code, forks, breakage reports, and updated implementations. |
+| Reverse/security forum thread with packet screenshots or call stacks | 8 | Learn hands-on analysis details and corrections. |
+| Security blog or detailed technical writeup | 7 | Understand derivation and terminology. |
+| Maintained package registry project | 7 | Locate reusable clients and version history. |
+| Developer blog tutorial with code | 5 | Expand vocabulary and collect old implementation clues. |
+| Video/social walkthrough | 4 | Discover leads, then verify elsewhere. |
+| Search summary, SEO repost, uncited snippet | 2 | Use only for weak clue expansion. |
+
 ## Domestic Chinese Sources
 
 - General search: Baidu, Sogou, 360 Search, Bing China, Google when available.
